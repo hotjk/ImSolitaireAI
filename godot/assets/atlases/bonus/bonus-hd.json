@@ -1,0 +1,88 @@
+{
+  "texture": "bonus-hd.png",
+  "width": 1024,
+  "height": 256,
+  "origin": "top-left",
+  "frames": {
+    "bonus_10.png": {
+      "x": 346,
+      "y": 1,
+      "w": 114,
+      "h": 146,
+      "offset_x": 0.0,
+      "offset_y": 2.0,
+      "orig_w": 128,
+      "orig_h": 156
+    },
+    "bonus_20.png": {
+      "x": 691,
+      "y": 1,
+      "w": 114,
+      "h": 146,
+      "offset_x": 0.0,
+      "offset_y": 2.0,
+      "orig_w": 128,
+      "orig_h": 156
+    },
+    "bonus_50.png": {
+      "x": 576,
+      "y": 1,
+      "w": 114,
+      "h": 146,
+      "offset_x": 0.0,
+      "offset_y": 2.0,
+      "orig_w": 128,
+      "orig_h": 156
+    },
+    "bonus_100.png": {
+      "x": 461,
+      "y": 1,
+      "w": 114,
+      "h": 146,
+      "offset_x": 0.0,
+      "offset_y": 2.0,
+      "orig_w": 128,
+      "orig_h": 156
+    },
+    "bonus_200.png": {
+      "x": 806,
+      "y": 1,
+      "w": 114,
+      "h": 146,
+      "offset_x": 0.0,
+      "offset_y": 2.0,
+      "orig_w": 128,
+      "orig_h": 156
+    },
+    "bonus_500.png": {
+      "x": 231,
+      "y": 1,
+      "w": 114,
+      "h": 146,
+      "offset_x": 0.0,
+      "offset_y": 2.0,
+      "orig_w": 128,
+      "orig_h": 156
+    },
+    "bonus_1000.png": {
+      "x": 116,
+      "y": 1,
+      "w": 114,
+      "h": 146,
+      "offset_x": 0.0,
+      "offset_y": 2.0,
+      "orig_w": 128,
+      "orig_h": 156
+    },
+    "bonus_bg.png": {
+      "x": 1,
+      "y": 1,
+      "w": 114,
+      "h": 146,
+      "offset_x": 0.0,
+      "offset_y": 2.0,
+      "orig_w": 128,
+      "orig_h": 156
+    }
+  }
+}

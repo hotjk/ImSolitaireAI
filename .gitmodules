@@ -1,0 +1,3 @@
+[submodule "ImSolitaire"]
+	path = ImSolitaire
+	url = https://github.com/hotjk/ImSolitaire.git

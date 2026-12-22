@@ -1,0 +1,7 @@
+godot/.godot/
+godot/.mono/
+dist/
+*.translation
+_probe_top.png
+_probe_bottom.png
+.DS_Store

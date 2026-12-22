@@ -1,0 +1,288 @@
+{
+  "texture": "home_eng-hd.png",
+  "width": 1024,
+  "height": 1024,
+  "origin": "top-left",
+  "frames": {
+    "about.png": {
+      "x": 1,
+      "y": 1,
+      "w": 753,
+      "h": 412,
+      "offset_x": -0.5,
+      "offset_y": 0.0,
+      "orig_w": 760,
+      "orig_h": 420
+    },
+    "btn_close.png": {
+      "x": 82,
+      "y": 912,
+      "w": 90,
+      "h": 85,
+      "offset_x": -1.0,
+      "offset_y": 0.5,
+      "orig_w": 104,
+      "orig_h": 100
+    },
+    "btn_menu.png": {
+      "x": 173,
+      "y": 912,
+      "w": 90,
+      "h": 85,
+      "offset_x": 1.0,
+      "offset_y": 1.5,
+      "orig_w": 104,
+      "orig_h": 100
+    },
+    "btn_pause.png": {
+      "x": 264,
+      "y": 912,
+      "w": 90,
+      "h": 85,
+      "offset_x": 1.0,
+      "offset_y": 0.5,
+      "orig_w": 104,
+      "orig_h": 100
+    },
+    "home_about.png": {
+      "x": 818,
+      "y": 369,
+      "w": 194,
+      "h": 62,
+      "offset_x": -20.0,
+      "offset_y": 1.0,
+      "orig_w": 260,
+      "orig_h": 78
+    },
+    "home_club.png": {
+      "x": 1,
+      "y": 754,
+      "w": 159,
+      "h": 157,
+      "offset_x": 5.5,
+      "offset_y": 2.5,
+      "orig_w": 200,
+      "orig_h": 200
+    },
+    "home_diamond.png": {
+      "x": 755,
+      "y": 1,
+      "w": 197,
+      "h": 187,
+      "offset_x": -0.5,
+      "offset_y": -2.5,
+      "orig_w": 200,
+      "orig_h": 200
+    },
+    "home_heart.png": {
+      "x": 161,
+      "y": 754,
+      "w": 164,
+      "h": 142,
+      "offset_x": -1.0,
+      "offset_y": -5.0,
+      "orig_w": 200,
+      "orig_h": 200
+    },
+    "home_logo.png": {
+      "x": 326,
+      "y": 754,
+      "w": 555,
+      "h": 111,
+      "offset_x": -2.5,
+      "offset_y": 4.5,
+      "orig_w": 600,
+      "orig_h": 160
+    },
+    "home_settings.png": {
+      "x": 591,
+      "y": 950,
+      "w": 256,
+      "h": 65,
+      "offset_x": -2.0,
+      "offset_y": -1.5,
+      "orig_w": 260,
+      "orig_h": 78
+    },
+    "home_spade.png": {
+      "x": 1,
+      "y": 414,
+      "w": 180,
+      "h": 176,
+      "offset_x": -1.0,
+      "offset_y": 1.0,
+      "orig_w": 200,
+      "orig_h": 200
+    },
+    "home_start.png": {
+      "x": 585,
+      "y": 872,
+      "w": 404,
+      "h": 69,
+      "offset_x": 0.0,
+      "offset_y": 2.5,
+      "orig_w": 420,
+      "orig_h": 92
+    },
+    "my_score.png": {
+      "x": 200,
+      "y": 543,
+      "w": 146,
+      "h": 46,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "orig_w": 160,
+      "orig_h": 48
+    },
+    "pause_bg.png": {
+      "x": 743,
+      "y": 553,
+      "w": 32,
+      "h": 24,
+      "offset_x": 0.0,
+      "offset_y": 0.0,
+      "orig_w": 32,
+      "orig_h": 24
+    },
+    "pause_exit.png": {
+      "x": 856,
+      "y": 958,
+      "w": 123,
+      "h": 49,
+      "offset_x": -4.5,
+      "offset_y": 0.5,
+      "orig_w": 200,
+      "orig_h": 64
+    },
+    "pause_panel.png": {
+      "x": 0,
+      "y": 591,
+      "w": 1024,
+      "h": 162,
+      "offset_x": 0.0,
+      "offset_y": -9.0,
+      "orig_w": 1024,
+      "orig_h": 180
+    },
+    "pause_restart.png": {
+      "x": 764,
+      "y": 308,
+      "w": 199,
+      "h": 59,
+      "offset_x": -0.5,
+      "offset_y": 0.5,
+      "orig_w": 200,
+      "orig_h": 64
+    },
+    "pause_resume.png": {
+      "x": 759,
+      "y": 251,
+      "w": 194,
+      "h": 52,
+      "offset_x": -3.0,
+      "offset_y": 0.0,
+      "orig_w": 200,
+      "orig_h": 64
+    },
+    "pause_smoke.png": {
+      "x": 946,
+      "y": 490,
+      "w": 64,
+      "h": 65,
+      "offset_x": 0.0,
+      "offset_y": -3.5,
+      "orig_w": 64,
+      "orig_h": 72
+    },
+    "pause_tips.png": {
+      "x": 529,
+      "y": 484,
+      "w": 401,
+      "h": 58,
+      "offset_x": -6.5,
+      "offset_y": 3.0,
+      "orig_w": 420,
+      "orig_h": 64
+    },
+    "settings_animation.png": {
+      "x": 189,
+      "y": 483,
+      "w": 335,
+      "h": 56,
+      "offset_x": -38.5,
+      "offset_y": 1.0,
+      "orig_w": 420,
+      "orig_h": 78
+    },
+    "settings_autoflip.png": {
+      "x": 468,
+      "y": 417,
+      "w": 339,
+      "h": 63,
+      "offset_x": -36.5,
+      "offset_y": -1.5,
+      "orig_w": 420,
+      "orig_h": 78
+    },
+    "settings_flip.png": {
+      "x": 756,
+      "y": 192,
+      "w": 265,
+      "h": 55,
+      "offset_x": -67.5,
+      "offset_y": -0.5,
+      "orig_w": 420,
+      "orig_h": 78
+    },
+    "settings_flip_1.png": {
+      "x": 1,
+      "y": 912,
+      "w": 80,
+      "h": 88,
+      "offset_x": -3.0,
+      "offset_y": 1.0,
+      "orig_w": 92,
+      "orig_h": 92
+    },
+    "settings_flip_3.png": {
+      "x": 882,
+      "y": 754,
+      "w": 80,
+      "h": 88,
+      "offset_x": 0.0,
+      "offset_y": 1.0,
+      "orig_w": 92,
+      "orig_h": 92
+    },
+    "settings_off.png": {
+      "x": 355,
+      "y": 912,
+      "w": 118,
+      "h": 74,
+      "offset_x": 0.0,
+      "offset_y": -1.0,
+      "orig_w": 140,
+      "orig_h": 92
+    },
+    "settings_on.png": {
+      "x": 474,
+      "y": 912,
+      "w": 105,
+      "h": 73,
+      "offset_x": -1.5,
+      "offset_y": 2.5,
+      "orig_w": 120,
+      "orig_h": 92
+    },
+    "settings_shakecard.png": {
+      "x": 186,
+      "y": 417,
+      "w": 279,
+      "h": 54,
+      "offset_x": -65.5,
+      "offset_y": 3.0,
+      "orig_w": 420,
+      "orig_h": 78
+    }
+  }
+}
