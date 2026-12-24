@@ -7,6 +7,8 @@ var _passed := 0
 func _init() -> void:
 	_test_deal_counts()
 	_test_seed_reproducible()
+	_test_restart_keeps_seed()
+	_test_auto_collect_preview()
 	_test_tableau_rules()
 	_test_foundation_rules()
 	_test_draw_and_recycle()
@@ -36,6 +38,37 @@ func _test_seed_reproducible() -> void:
 	b.new_game(7, 3, true)
 	_assert(a.stock[0].id == b.stock[0].id, "same seed should deal the same stock")
 	_assert(a.tableaus[6]["up"][0].id == b.tableaus[6]["up"][0].id, "same seed should deal the same tableau")
+
+
+func _test_restart_keeps_seed() -> void:
+	var game := GameState.new()
+	game.new_game(123, 3, true)
+	var seed := game.seed_value
+	var stock_id: int = game.stock[0].id
+	var top_id: int = game.tableaus[6]["up"][0].id
+	game.draw_from_stock()
+	game.new_game(seed, 3, true)
+	_assert(game.seed_value == seed, "restart should keep the previous seed")
+	_assert(game.stock[0].id == stock_id, "restart should deal the same stock")
+	_assert(game.tableaus[6]["up"][0].id == top_id, "restart should deal the same tableau")
+	_assert(game.waste.is_empty(), "restart should clear waste")
+
+
+func _test_auto_collect_preview() -> void:
+	var game := _blank_game()
+	for suit in 4:
+		for rank in range(1, 13):
+			game.foundations[suit].append(_card(suit, rank, true))
+		game.tableaus[suit]["up"].append(_card(suit, 13, true))
+	_assert(game.can_auto_collect(), "endgame with only kings left should auto collect")
+	var moves: Array = game.preview_auto_collect_moves()
+	_assert(moves.size() == 4, "preview should list the four remaining kings")
+	_assert(not game.is_won(), "preview must not move cards")
+	_assert(game.tableaus[0]["up"].size() == 1, "preview should leave tableau cards in place")
+	game.finish_auto_collect()
+	_assert(game.is_won(), "finishing auto collect should win the game")
+	_assert(game.foundations[0].size() == 13, "each foundation should hold 13 cards")
+	_assert(game.tableaus[0]["up"].is_empty(), "collected kings should leave the tableau")
 
 
 func _test_tableau_rules() -> void:

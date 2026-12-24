@@ -88,7 +88,7 @@ func flip_tableau(col: int) -> bool:
 		return false
 	_push_undo()
 	_flip_tableau_top(col)
-	_check_auto_collect()
+	_check_win()
 	return true
 
 
@@ -224,8 +224,85 @@ func from_dict(data: Dictionary) -> void:
 
 
 func _after_move() -> void:
-	_check_auto_collect()
 	_check_win()
+
+
+func can_auto_collect() -> bool:
+	if won:
+		return false
+	if not stock.is_empty() or not waste.is_empty():
+		return false
+	for col in TABLEAU_COUNT:
+		if not tableaus[col]["down"].is_empty():
+			return false
+	return int(next_auto_collect_target().get("col", -1)) >= 0
+
+
+func next_auto_collect_target() -> Dictionary:
+	var best_col := -1
+	var best_id := 999
+	for col in TABLEAU_COUNT:
+		if tableaus[col]["up"].is_empty():
+			continue
+		var card: PlayingCard = tableaus[col]["up"].back()
+		if card.id < best_id and _any_foundation_accepts(card):
+			best_id = card.id
+			best_col = col
+	if best_col < 0:
+		return {}
+	var top: PlayingCard = tableaus[best_col]["up"].back()
+	for found in FOUNDATION_COUNT:
+		if _foundation_accepts(found, top):
+			return {"col": best_col, "found": found, "card_id": top.id}
+	return {}
+
+
+func apply_auto_collect_step() -> bool:
+	if not can_auto_collect():
+		return false
+	var target := next_auto_collect_target()
+	if target.is_empty():
+		return false
+	var col := int(target["col"])
+	var found := int(target["found"])
+	foundations[found].append(tableaus[col]["up"].pop_back())
+	_check_win()
+	return true
+
+
+func preview_auto_collect_moves() -> Array:
+	var moves: Array = []
+	if not can_auto_collect():
+		return moves
+	var sim_foundations: Array = []
+	for pile in foundations:
+		sim_foundations.append(pile.duplicate())
+	var sim_ups: Array = []
+	for col in TABLEAU_COUNT:
+		sim_ups.append(tableaus[col]["up"].duplicate())
+	while true:
+		var best_col := -1
+		var best_id := 999
+		for col in TABLEAU_COUNT:
+			if sim_ups[col].is_empty():
+				continue
+			var card: PlayingCard = sim_ups[col].back()
+			if card.id < best_id and _any_sim_foundation_accepts(sim_foundations, card):
+				best_id = card.id
+				best_col = col
+		if best_col < 0:
+			break
+		var top: PlayingCard = sim_ups[best_col].back()
+		var dest := -1
+		for found in FOUNDATION_COUNT:
+			if _foundation_pile_accepts(sim_foundations[found], top):
+				dest = found
+				break
+		if dest < 0:
+			break
+		moves.append({"col": best_col, "found": dest, "card_id": top.id})
+		sim_foundations[dest].append(sim_ups[best_col].pop_back())
+	return moves
 
 
 func _check_win() -> void:
@@ -236,33 +313,9 @@ func _check_win() -> void:
 	won = true
 
 
-func _check_auto_collect() -> void:
-	if won:
-		return
-	if not stock.is_empty() or not waste.is_empty():
-		return
-	for col in TABLEAU_COUNT:
-		if not tableaus[col]["down"].is_empty():
-			return
-	var moved := true
-	while moved:
-		moved = false
-		var best_col := -1
-		var best_id := 999
-		for col in TABLEAU_COUNT:
-			if tableaus[col]["up"].is_empty():
-				continue
-			var card: PlayingCard = tableaus[col]["up"].back()
-			if card.id < best_id and _any_foundation_accepts(card):
-				best_id = card.id
-				best_col = col
-		if best_col >= 0:
-			for found in FOUNDATION_COUNT:
-				if _foundation_accepts(found, tableaus[best_col]["up"].back()):
-					foundations[found].append(tableaus[best_col]["up"].pop_back())
-					moved = true
-					break
-	_check_win()
+func finish_auto_collect() -> void:
+	while apply_auto_collect_step():
+		pass
 
 
 func _any_foundation_accepts(card: PlayingCard) -> bool:
@@ -272,10 +325,22 @@ func _any_foundation_accepts(card: PlayingCard) -> bool:
 	return false
 
 
+func _any_sim_foundation_accepts(sim_foundations: Array, card: PlayingCard) -> bool:
+	for pile in sim_foundations:
+		if _foundation_pile_accepts(pile, card):
+			return true
+	return false
+
+
 func _foundation_accepts(found: int, card: PlayingCard) -> bool:
 	if found < 0 or found >= FOUNDATION_COUNT or card == null:
 		return false
-	var pile: Array = foundations[found]
+	return _foundation_pile_accepts(foundations[found], card)
+
+
+func _foundation_pile_accepts(pile: Array, card: PlayingCard) -> bool:
+	if card == null:
+		return false
 	if pile.is_empty():
 		return card.rank == 1
 	var top: PlayingCard = pile.back()

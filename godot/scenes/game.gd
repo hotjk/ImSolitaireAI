@@ -87,7 +87,15 @@ func _process(delta: float) -> void:
 
 
 func start_new_game() -> void:
-	state.new_game(-1, Settings.draw_count, Settings.auto_flip)
+	_start_deal(-1)
+
+
+func restart_current_game() -> void:
+	_start_deal(state.seed_value)
+
+
+func _start_deal(p_seed: int) -> void:
+	state.new_game(p_seed, Settings.draw_count, Settings.auto_flip)
 	_paused = false
 	_bonus_revealed = false
 	_bonus_choice = -1
@@ -112,6 +120,7 @@ func continue_game() -> void:
 	else:
 		state.new_game(-1, Settings.draw_count, Settings.auto_flip)
 	_refresh()
+	_maybe_start_auto_collect()
 
 
 func _build_chrome() -> void:
@@ -695,6 +704,8 @@ func _after_action(anim: Dictionary = {}) -> void:
 	if not flip_cols.is_empty():
 		_busy = true
 		_animate_tableau_flips(flip_cols)
+	elif not anim.has("waste_from") and not anim.has("waste_expand_from"):
+		_maybe_start_auto_collect()
 
 
 func _tableau_hidden_tops() -> Array[int]:
@@ -1046,10 +1057,47 @@ func _finish_busy_refresh() -> void:
 	_flip_hide_ids.clear()
 	_hide_tableau_faces = false
 	_refresh()
+	_maybe_start_auto_collect()
+
+
+func _maybe_start_auto_collect() -> void:
+	if _busy or _paused or _bonus_layer.visible or state.is_won():
+		return
+	if state.can_auto_collect():
+		_play_auto_collect()
+
+
+func _play_auto_collect() -> void:
+	_busy = true
+	var moves: Array = state.preview_auto_collect_moves()
+	var last_end := 0.0
+	for i in moves.size():
+		var move: Dictionary = moves[i]
+		var sprite := _sprite_for_card(int(move["card_id"]))
+		var delay := 0.3 + 0.2 * float(i)
+		var dest: Vector2 = _foundation_pos[int(move["found"])]
+		last_end = delay + 1.0
+		if sprite == null:
+			continue
+		sprite.z_index = 80 + i
+		sprite.rotation_degrees = 0.0
+		sprite.move_to_front()
+		var tween := create_tween()
+		tween.tween_interval(delay)
+		tween.tween_callback(func():
+			if is_instance_valid(_sfx_drop):
+				_sfx_drop.play()
+		)
+		tween.tween_property(sprite, "position", dest, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(last_end + 0.05).timeout
+	state.finish_auto_collect()
+	Settings.store_game(state)
+	_busy = false
+	_refresh()
 
 
 func _toggle_pause() -> void:
-	if _bonus_layer.visible or _pause_animating:
+	if _bonus_layer.visible or _pause_animating or _busy:
 		return
 	if _paused:
 		_hide_pause()
@@ -1109,7 +1157,7 @@ func _restore_pause_bar() -> void:
 func _restart_from_pause() -> void:
 	if _pause_animating:
 		return
-	_hide_pause(start_new_game)
+	_hide_pause(restart_current_game)
 
 
 func _exit_from_pause() -> void:
