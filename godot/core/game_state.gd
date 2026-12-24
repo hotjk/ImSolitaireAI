@@ -58,6 +58,38 @@ func new_game(p_seed: int = -1, p_draw_count: int = 3, p_auto_flip: bool = true)
 			_flip_tableau_top(col)
 
 
+func apply_debug_layout(kind: String, p_seed: int = -1, p_draw_count: int = 3, p_auto_flip: bool = true) -> void:
+	match kind:
+		"faceup":
+			_debug_face_up(p_seed, p_draw_count, p_auto_flip)
+		"last":
+			_debug_last_closed(p_seed, p_draw_count, p_auto_flip)
+		"collect":
+			_debug_auto_collect(p_seed, p_draw_count, p_auto_flip)
+		"one":
+			_debug_one_card(p_seed, p_draw_count, p_auto_flip)
+		"win":
+			_debug_win(p_seed, p_draw_count, p_auto_flip)
+		_:
+			new_game(p_seed, p_draw_count, p_auto_flip)
+
+
+func face_down_count() -> int:
+	var count := stock.size()
+	for col in TABLEAU_COUNT:
+		count += tableaus[col]["down"].size()
+	return count
+
+
+func dealt_card_count() -> int:
+	var count := stock.size() + waste.size()
+	for pile in foundations:
+		count += pile.size()
+	for col in TABLEAU_COUNT:
+		count += tableaus[col]["down"].size() + tableaus[col]["up"].size()
+	return count
+
+
 func draw_from_stock() -> bool:
 	if stock.is_empty():
 		return recycle_waste()
@@ -370,6 +402,95 @@ func _flip_tableau_top(col: int) -> void:
 		var card: PlayingCard = tableaus[col]["down"].pop_back()
 		card.face_up = true
 		tableaus[col]["up"].append(card)
+
+
+func _prepare_debug_game(p_seed: int, p_draw_count: int, p_auto_flip: bool) -> void:
+	_reset_piles()
+	draw_count = 1 if p_draw_count == 1 else 3
+	auto_flip = p_auto_flip
+	seed_value = p_seed if p_seed >= 0 else 1
+
+
+func _debug_face_up(p_seed: int, p_draw_count: int, p_auto_flip: bool) -> void:
+	new_game(p_seed, p_draw_count, p_auto_flip)
+	_reveal_tableau_leaving(0)
+
+
+func _debug_last_closed(p_seed: int, p_draw_count: int, p_auto_flip: bool) -> void:
+	new_game(p_seed, p_draw_count, p_auto_flip)
+	_reveal_tableau_leaving(1)
+	_reveal_stock_to_waste()
+
+
+func _debug_auto_collect(p_seed: int, p_draw_count: int, p_auto_flip: bool) -> void:
+	_prepare_debug_game(p_seed, p_draw_count, p_auto_flip)
+	for suit in FOUNDATION_COUNT:
+		for rank in range(13, 0, -1):
+			var card := PlayingCard.new(suit, rank)
+			card.face_up = true
+			tableaus[suit]["up"].append(card)
+
+
+func _debug_one_card(p_seed: int, p_draw_count: int, p_auto_flip: bool) -> void:
+	_prepare_debug_game(p_seed, p_draw_count, p_auto_flip)
+	for suit in FOUNDATION_COUNT:
+		var last_rank := 12 if suit == PlayingCard.Suit.SPADE else 13
+		for rank in range(1, last_rank + 1):
+			var card := PlayingCard.new(suit, rank)
+			card.face_up = true
+			foundations[suit].append(card)
+	var king := PlayingCard.new(PlayingCard.Suit.SPADE, 13)
+	king.face_up = true
+	tableaus[0]["up"].append(king)
+
+
+func _debug_win(p_seed: int, p_draw_count: int, p_auto_flip: bool) -> void:
+	_prepare_debug_game(p_seed, p_draw_count, p_auto_flip)
+	for suit in FOUNDATION_COUNT:
+		for rank in range(1, 14):
+			var card := PlayingCard.new(suit, rank)
+			card.face_up = true
+			foundations[suit].append(card)
+	won = true
+
+
+func _reveal_tableau_leaving(keep_down: int) -> void:
+	for col in TABLEAU_COUNT:
+		var leave := keep_down if col == TABLEAU_COUNT - 1 else 0
+		while tableaus[col]["down"].size() > leave:
+			_reveal_next_down(col)
+	while _tableau_down_total() > keep_down:
+		var revealed := false
+		for col in TABLEAU_COUNT:
+			if tableaus[col]["down"].is_empty():
+				continue
+			_reveal_next_down(col)
+			revealed = true
+			break
+		if not revealed:
+			break
+
+
+func _reveal_next_down(col: int) -> void:
+	if col < 0 or col >= TABLEAU_COUNT or tableaus[col]["down"].is_empty():
+		return
+	var card: PlayingCard = tableaus[col]["down"].pop_back()
+	card.face_up = true
+	tableaus[col]["up"].append(card)
+
+
+func _tableau_down_total() -> int:
+	var count := 0
+	for col in TABLEAU_COUNT:
+		count += tableaus[col]["down"].size()
+	return count
+
+
+func _reveal_stock_to_waste() -> void:
+	while not stock.is_empty():
+		var card: PlayingCard = stock.pop_back()
+		card.face_up = true
+		waste.append(card)
 
 
 func _build_deck() -> Array[PlayingCard]:

@@ -37,6 +37,25 @@ python tools/serve_web.py --port 8060
 
 然后打开 `http://127.0.0.1:8060/`。
 
+## 调试参数
+
+Web 可用 URL 参数直接进入调试局面，桌面可用同样的命令行参数：
+
+- `?debug=faceup`：开局 7 列全部翻开，牌库仍为背面
+- `?debug=last`：只剩最后一列底部 1 张背面牌，其余牌都已翻开
+- `?debug=collect`：全部翻开且牌库已空，进入后自动归集
+- `?debug=one`：只剩黑桃 K 即可完成
+- `?debug=win`：直接进入胜利烟花和抽奖
+- `?seed=1`：指定洗牌种子，可与 `debug` 一起使用
+
+例如：`http://127.0.0.1:8060/?debug=last&seed=1`
+
+桌面示例：
+
+```bash
+Godot_v4.7.2-stable_mono_win64.exe --path godot -- --debug=faceup --seed=1
+```
+
 ## 测试
 
 ```bash

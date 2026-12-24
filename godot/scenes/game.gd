@@ -65,6 +65,7 @@ var _last_click_key := ""
 var _sfx_flip: AudioStreamPlayer
 var _sfx_drop: AudioStreamPlayer
 var _sfx_fire: AudioStreamPlayer
+var _debug_scenario := ""
 
 
 func _ready() -> void:
@@ -87,15 +88,45 @@ func _process(delta: float) -> void:
 
 
 func start_new_game() -> void:
+	_debug_scenario = ""
 	_start_deal(-1)
 
 
+func start_debug_game(scenario: String, p_seed: int) -> void:
+	_debug_scenario = scenario
+	if scenario.is_empty():
+		_start_deal(p_seed)
+		return
+	_start_debug_layout(p_seed)
+
+
 func restart_current_game() -> void:
-	_start_deal(state.seed_value)
+	if _debug_scenario.is_empty():
+		_start_deal(state.seed_value)
+		return
+	_start_debug_layout(state.seed_value)
 
 
 func _start_deal(p_seed: int) -> void:
 	state.new_game(p_seed, Settings.draw_count, Settings.auto_flip)
+	_reset_round_ui()
+	if Settings.start_animation:
+		_hide_tableau_faces = true
+		_busy = true
+	_refresh()
+	Settings.store_game(state)
+	if Settings.start_animation:
+		_play_deal_animation()
+
+
+func _start_debug_layout(p_seed: int) -> void:
+	state.apply_debug_layout(_debug_scenario, p_seed, Settings.draw_count, Settings.auto_flip)
+	_reset_round_ui()
+	_refresh()
+	_maybe_start_auto_collect()
+
+
+func _reset_round_ui() -> void:
 	_paused = false
 	_bonus_revealed = false
 	_bonus_choice = -1
@@ -105,13 +136,8 @@ func _start_deal(p_seed: int) -> void:
 	_pause_layer.modulate.a = 1.0
 	_restore_pause_bar()
 	_bonus_layer.visible = false
-	if Settings.start_animation:
-		_hide_tableau_faces = true
-		_busy = true
-	_refresh()
-	Settings.store_game(state)
-	if Settings.start_animation:
-		_play_deal_animation()
+	_hide_tableau_faces = false
+	_busy = false
 
 
 func continue_game() -> void:
@@ -338,6 +364,9 @@ func _draw_pile_back_stack(cards: Array, pos: Vector2) -> void:
 func _draw_waste() -> void:
 	if state.waste.is_empty():
 		return
+	if state.draw_count <= 1:
+		_draw_waste_single()
+		return
 	var fan_start := _waste_fan_start()
 	if fan_start > 0:
 		_add_card_sprite(state.waste[fan_start - 1], _waste_pos)
@@ -345,6 +374,17 @@ func _draw_waste() -> void:
 		if _dragging and _drag_source == DragSource.WASTE and i == state.waste.size() - 1:
 			continue
 		_add_card_sprite(state.waste[i], _waste_card_pos(i))
+
+
+func _draw_waste_single() -> void:
+	var top_index := state.waste.size() - 1
+	var top: PlayingCard = state.waste[top_index]
+	var dragging_top := _dragging and _drag_source == DragSource.WASTE
+	if top_index > 0:
+		_add_card_sprite(state.waste[top_index - 1], _waste_pos)
+	if dragging_top:
+		return
+	_add_card_sprite(top, _waste_pos)
 
 
 func _draw_foundation(index: int) -> void:
@@ -888,7 +928,7 @@ func _animate_waste_flips(waste_from: int) -> void:
 			sprite.texture = _card_back_texture()
 			sprite.position = _stock_pos
 			sprite.z_index = 40 + (drawn - 1 - i)
-			sprite.rotation_degrees = 0.0
+			sprite.rotation_degrees = _card_shake_degrees(card.id) if Settings.shake_card else 0.0
 	for i in drawn:
 		_run_waste_card_flip(sprites[i], cards[i], i)
 	var wait: float = FLIP_DELAY * float(maxi(drawn - 1, 0)) + FLIP_DURATION

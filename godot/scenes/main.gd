@@ -8,6 +8,9 @@ var _current: Control
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
+	if DebugLaunch.should_autostart():
+		_start_debug_game()
+		return
 	show_home()
 
 
@@ -24,6 +27,14 @@ func _start_game(scene_index: int) -> void:
 	_swap(game)
 	game.exited.connect(show_home)
 	game.start_new_game()
+
+
+func _start_debug_game() -> void:
+	Settings.scene_index = Settings.card_back
+	var game: Control = GameScene.new()
+	_swap(game)
+	game.exited.connect(show_home)
+	game.start_debug_game(DebugLaunch.scenario, DebugLaunch.seed_value)
 
 
 func _continue_game() -> void:

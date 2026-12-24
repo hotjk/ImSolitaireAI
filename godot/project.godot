@@ -16,6 +16,7 @@ boot_splash/bg_color=Color(0.08, 0.22, 0.12, 1)
 [autoload]
 
 Settings="*res://autoload/settings.gd"
+DebugLaunch="*res://autoload/debug_launch.gd"
 AtlasDB="*res://view/atlas_db.gd"
 
 [display]

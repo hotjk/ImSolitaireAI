@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_undo()
 	_test_redo_and_save()
 	_test_standard_colors()
+	_test_debug_layouts()
 	print("passed=%d failed=%d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -161,6 +162,64 @@ func _test_standard_colors() -> void:
 	_assert(PlayingCard.new(PlayingCard.Suit.HEART, 1).front_frame() == "a2_b1.png", "heart uses atlas suit 2")
 	_assert(club.front_frame() == "a3_b5.png", "club uses atlas suit 3")
 	_assert(diamond.front_frame() == "a4_b5.png", "diamond uses atlas suit 4")
+
+
+func _test_debug_layouts() -> void:
+	var faceup := GameState.new()
+	faceup.apply_debug_layout("faceup", 11, 3, true)
+	_assert(faceup.dealt_card_count() == 52, "faceup layout should keep 52 cards")
+	_assert(faceup.face_down_count() == 24, "faceup should only leave stock cards closed")
+	_assert(faceup.stock.size() == 24, "faceup should keep the stock pile")
+	for col in 7:
+		_assert(faceup.tableaus[col]["down"].is_empty(), "faceup should reveal tableau %d" % col)
+		_assert(faceup.tableaus[col]["up"].size() == col + 1, "faceup should keep tableau %d size" % col)
+
+	var last := GameState.new()
+	last.apply_debug_layout("last", 11, 3, true)
+	_assert(last.dealt_card_count() == 52, "last layout should keep 52 cards")
+	_assert(last.face_down_count() == 1, "last layout should leave one closed card")
+	_assert(last.stock.is_empty(), "last layout should empty the stock")
+	_assert(last.waste.size() == 24, "last layout should open the stock into waste")
+	_assert(last.tableaus[6]["down"].size() == 1, "last closed card should stay on the last column")
+
+	var collect := GameState.new()
+	collect.apply_debug_layout("collect", 1, 3, true)
+	_assert(collect.dealt_card_count() == 52, "collect layout should keep 52 cards")
+	_assert(collect.can_auto_collect(), "collect layout should start auto collect")
+	_assert(collect.preview_auto_collect_moves().size() == 52, "collect layout should be fully collectable")
+
+	var one := GameState.new()
+	one.apply_debug_layout("one", 1, 3, true)
+	_assert(one.dealt_card_count() == 52, "one-card layout should keep 52 cards")
+	_assert(not one.is_won(), "one-card layout should not already be won")
+	_assert(one.tableaus[0]["up"].size() == 1, "one-card layout should leave the last king")
+	_assert(one.move_tableau_to_foundation(0, 0), "last king should finish the game")
+	_assert(one.is_won(), "moving the last king should win")
+
+	var win := GameState.new()
+	win.apply_debug_layout("win", 1, 3, true)
+	_assert(win.dealt_card_count() == 52, "win layout should keep 52 cards")
+	_assert(win.is_won(), "win layout should already be complete")
+	_assert_unique_cards(faceup, "faceup")
+	_assert_unique_cards(last, "last")
+	_assert_unique_cards(collect, "collect")
+	_assert_unique_cards(one, "one")
+	_assert_unique_cards(win, "win")
+
+
+func _assert_unique_cards(game: GameState, label: String) -> void:
+	var seen := {}
+	var piles: Array = [game.stock, game.waste]
+	for pile in game.foundations:
+		piles.append(pile)
+	for col in 7:
+		piles.append(game.tableaus[col]["down"])
+		piles.append(game.tableaus[col]["up"])
+	for pile in piles:
+		for card in pile:
+			_assert(not seen.has(card.id), "%s layout should not duplicate card %d" % [label, card.id])
+			seen[card.id] = true
+	_assert(seen.size() == 52, "%s layout should contain every card" % label)
 
 
 func _blank_game() -> GameState:
