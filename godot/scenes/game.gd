@@ -1107,6 +1107,17 @@ func _maybe_start_auto_collect() -> void:
 		_play_auto_collect()
 
 
+func _begin_auto_collect_flight(sprite: TextureRect, fly_z: int) -> void:
+	if sprite == null or not is_instance_valid(sprite):
+		return
+	# Raise only when this card starts moving so waiting cards keep tableau order.
+	sprite.z_index = fly_z
+	sprite.rotation_degrees = 0.0
+	sprite.move_to_front()
+	if is_instance_valid(_sfx_drop):
+		_sfx_drop.play()
+
+
 func _play_auto_collect() -> void:
 	_busy = true
 	var moves: Array = state.preview_auto_collect_moves()
@@ -1119,15 +1130,9 @@ func _play_auto_collect() -> void:
 		last_end = delay + 1.0
 		if sprite == null:
 			continue
-		sprite.z_index = 80 + i
-		sprite.rotation_degrees = 0.0
-		sprite.move_to_front()
 		var tween := create_tween()
 		tween.tween_interval(delay)
-		tween.tween_callback(func():
-			if is_instance_valid(_sfx_drop):
-				_sfx_drop.play()
-		)
+		tween.tween_callback(_begin_auto_collect_flight.bind(sprite, 80 + i))
 		tween.tween_property(sprite, "position", dest, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await get_tree().create_timer(last_end + 0.05).timeout
 	state.finish_auto_collect()
