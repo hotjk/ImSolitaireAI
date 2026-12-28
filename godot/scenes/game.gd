@@ -5,6 +5,7 @@ signal exited
 enum DragSource { NONE, WASTE, FOUNDATION, TABLEAU }
 
 const FLIP_SHADER := preload("res://view/card_flip.gdshader")
+const PARTICLE_SHADER := preload("res://view/particle_burst.gdshader")
 const FLIP_DURATION := 0.6
 const TABLEAU_FLIP_DURATION := 0.28
 const FLIP_DELAY := 0.15
@@ -1362,8 +1363,8 @@ func _pick_bonus(index: int) -> void:
 
 func _spawn_fireworks() -> void:
 	var texture := load("res://assets/particles/fire.png") as Texture2D
-	for i in 12:
-		var delay := 0.0 if i == 0 else 0.78 * float(i) + randf() * 0.28
+	for i in 8:
+		var delay := 0.0 if i == 0 else 0.42 * float(i) + randf() * 0.16
 		_burst_firework(texture, delay)
 
 
@@ -1380,39 +1381,38 @@ func _burst_firework(texture: Texture2D, delay: float) -> void:
 		Color8(33, 227, 215),
 		Color8(255, 128, 64),
 	]
-	var origin := Vector2(randf_range(size.x * 0.12, size.x * 0.88), randf_range(size.y * 0.10, size.y * 0.42))
-	var color: Color = colors[randi() % colors.size()]
+	var particles := CPUParticles2D.new()
+	particles.texture = texture
+	particles.amount = 36
+	particles.lifetime = 1.8
+	particles.one_shot = true
+	particles.explosiveness = 0.9
+	particles.emitting = false
+	particles.local_coords = false
+	particles.direction = Vector2(0, -1)
+	particles.spread = 180.0
+	particles.gravity = Vector2(0, 140)
+	particles.initial_velocity_min = 80.0
+	particles.initial_velocity_max = 180.0
+	particles.scale_amount_min = 0.4
+	particles.scale_amount_max = 0.75
+	var burst_color: Color = colors[randi() % colors.size()]
+	particles.color = burst_color
+	var particle_material := ShaderMaterial.new()
+	particle_material.shader = PARTICLE_SHADER
+	particle_material.set_shader_parameter("burst_color", burst_color)
+	particles.material = particle_material
+	particles.z_index = 1
+	particles.position = Vector2(randf_range(size.x * 0.12, size.x * 0.88), randf_range(size.y * 0.10, size.y * 0.42))
+	_bonus_layer.add_child(particles)
+	var start := func() -> void:
+		if not is_instance_valid(particles) or not is_instance_valid(_bonus_layer) or not _bonus_layer.visible:
+			return
+		if is_instance_valid(_sfx_fire):
+			_sfx_fire.play()
+		particles.restart()
+		particles.emitting = true
 	if delay <= 0.0:
-		_sfx_fire.play()
+		start.call()
 	else:
-		get_tree().create_timer(delay).timeout.connect(func() -> void:
-			if is_instance_valid(_sfx_fire) and _bonus_layer.visible:
-				_sfx_fire.play()
-		)
-	for _n in 46:
-		var spark := TextureRect.new()
-		spark.texture = texture
-		spark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		spark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		spark.stretch_mode = TextureRect.STRETCH_SCALE
-		var spark_size := randf_range(12.0, 24.0)
-		spark.size = Vector2(spark_size, spark_size)
-		spark.pivot_offset = spark.size * 0.5
-		spark.position = origin - spark.size * 0.5
-		spark.modulate = Color(color.r, color.g, color.b, 0.0)
-		spark.z_index = 0
-		_bonus_layer.add_child(spark)
-		var angle := randf() * TAU
-		var distance := randf_range(42.0, 138.0)
-		var dest := spark.position + Vector2(cos(angle), sin(angle)) * distance + Vector2(0.0, randf_range(24.0, 84.0))
-		var life := randf_range(7.2, 10.0)
-		var tween := create_tween()
-		tween.tween_interval(delay)
-		tween.tween_callback(func() -> void:
-			if is_instance_valid(spark):
-				spark.modulate = color
-		)
-		tween.set_parallel(true)
-		tween.tween_property(spark, "position", dest, life).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tween.tween_property(spark, "modulate:a", 0.0, life * 0.34).set_delay(life * 0.66)
-		tween.chain().tween_callback(spark.queue_free)
+		get_tree().create_timer(delay).timeout.connect(start)
