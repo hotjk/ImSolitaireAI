@@ -1,6 +1,8 @@
 godot/.godot/
 godot/.mono/
 dist/
+web/node_modules/
+web/dist/
 *.translation
 _probe_top.png
 _probe_bottom.png
